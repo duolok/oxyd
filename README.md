@@ -17,7 +17,7 @@ Before you get started with Oxyd, make sure you have the following prerequisites
 - Git
 - Optional: Just
 
-Note: Currently only Linux is supported.
+Note: Linux, macOS, and Windows are supported. The appropriate system backend is selected automatically at compile time for the target OS.
 
 ### Installation
 
