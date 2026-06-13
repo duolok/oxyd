@@ -1,10 +1,10 @@
-use oxyd_domain::{
-    traits::ProcessManager,
-    errors::ProcessError,
-    models::{Process, ProcessState, ProcessAction, ProcessSignal, ProcessActionResult},
-};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use oxyd_domain::{
+    errors::ProcessError,
+    models::{Process, ProcessAction, ProcessActionResult, ProcessSignal, ProcessState},
+    traits::ProcessManager,
+};
 use std::sync::Mutex;
 use sysinfo::{
     Pid, Process as SysProcess, ProcessStatus, ProcessesToUpdate, Signal, System, Users,
