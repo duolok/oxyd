@@ -3,7 +3,7 @@ use oxyd_domain::{
     models::{Config, SystemMetrics},
     traits::{Collector, ProcessManager},
 };
-use oxyd_process_manager::SystemProcessManager;
+use oxyd_process_manager::LinuxProcessManager;
 use std::sync::Arc;
 use tokio::sync::{RwLock, broadcast};
 use tokio::time::{Duration, interval};
@@ -21,7 +21,7 @@ impl Engine {
         let (metrics_tx, _) = broadcast::channel(100);
 
         let process_manager =
-            SystemProcessManager::with_config(config.process_manager.protected_processes.clone());
+            LinuxProcessManager::with_config(config.process_manager.protected_processes.clone());
 
         Self {
             collectors: Arc::new(RwLock::new(Vec::new())),

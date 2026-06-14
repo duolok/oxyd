@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use oxyd_domain::{
     traits::{Collector, ProcessManager},
-    models::{SystemMetrics, ProcessMetrics, ProcessState},
+    models::{SystemMetrics, SystemInfo, ProcessMetrics, ProcessState},
     errors::CollectorError,
 };
 use std::sync::Arc;
@@ -40,7 +40,7 @@ impl ProcessCollector {
 
         // Collect detailed info for processes (can be limited)
         let process_limit = self.max_processes.unwrap_or(pids.len());
-
+        
         for pid in pids.iter().take(process_limit) {
             if let Ok(process) = self.process_manager.get_process(*pid).await {
                 match process.state {
@@ -72,17 +72,59 @@ impl Collector for ProcessCollector {
     }
 
     async fn collect(&self) -> Result<SystemMetrics, CollectorError> {
-        let processes = self.collect_process_metrics().await?;
+        let process_metrics = self.collect_process_metrics().await?;
 
         Ok(SystemMetrics {
             timestamp: Utc::now(),
-            processes,
-            ..Default::default()
+            system_info: SystemInfo {
+                hostname: hostname::get()
+                    .ok()
+                    .and_then(|h| h.into_string().ok())
+                    .unwrap_or_else(|| "unknown".to_string()),
+                kernel_version: String::from("unknown"),
+                os_version: String::from("unknown"),
+                architecture: std::env::consts::ARCH.to_string(),
+                boot_time: Utc::now(),
+                uptime_seconds: 0,
+            },
+            cpu: oxyd_domain::models::CpuMetrics {
+                overall_usage_percent: 0.0,
+                cores: vec![],
+                load_average: oxyd_domain::models::metrics::LoadAverage {
+                    one_minute: 0.0,
+                    five_minutes: 0.0,
+                    fifteen_minutes: 0.0,
+                },
+                context_switches: 0,
+                interrupts: 0,
+            },
+            memory: oxyd_domain::models::MemoryInfo {
+                total_bytes: 0,
+                used_bytes: 0,
+                free_bytes: 0,
+                available_bytes: 0,
+                cached_bytes: 0,
+                buffers_bytes: 0,
+                swap_total_bytes: 0,
+                swap_used_bytes: 0,
+                swap_free_bytes: 0,
+                usage_percent: 0.0,
+                swap_usage_percent: 0.0,
+            },
+            disks: vec![],
+            network: oxyd_domain::models::NetworkMetrics {
+                interfaces: vec![],
+                stats: vec![],
+                total_bytes_sent: 0,
+                total_bytes_received: 0,
+                active_connections: vec![],
+            },
+            processes: process_metrics,
         })
     }
 
     fn is_available(&self) -> bool {
-        true
+        std::path::Path::new("/proc").exists()
     }
 
     fn interval_ms(&self) -> u64 {
