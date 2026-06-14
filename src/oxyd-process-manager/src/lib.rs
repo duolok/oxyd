@@ -1,3 +1,3 @@
-pub mod linux;
+mod manager;
 
-pub use linux::LinuxProcessManager;
+pub use manager::SystemProcessManager;
