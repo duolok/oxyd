@@ -40,7 +40,7 @@ cargo run --release
 
 Some screnshots from my terminal, colors might look different for you based on your terminal configuration.
 
-![overview](./res/overview.png)
+![overview](./res/overview.jpg)
 ![cpu](./res/cpu.png)
 ![processes](./res/processes.png)
 
